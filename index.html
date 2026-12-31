@@ -149,6 +149,21 @@ section{border-top-color:#17b3b0;border-radius:1.4rem}
 #nm h2,#os h2{background:linear-gradient(135deg,#1763b8,#0b2e66);color:#fff;border-bottom-color:#f2a72e}
 #vbtn{background:linear-gradient(135deg,#1763b8,#0b2e66);border-color:#17b3b0}
 #msg{background:#0b2e66}
+#acc summary{text-align:center;font-size:1.2rem;cursor:pointer}#acc input,#a4,#r3{display:block;width:100%;box-sizing:border-box;margin:.4rem 0;font:inherit}.ac{border:2px solid var(--g);border-radius:1rem;padding:.6rem;margin:.6rem 0;text-align:center}.ac b,.ac bdi{display:block}.ac bdi{font-size:1.4rem;direction:ltr}.ac button{margin:.3rem;font:inherit}
+#acc summary{list-style:none;background:linear-gradient(120deg,#ffd36b,#e8951a);color:#0b2e66;border-radius:2rem;padding:.3rem 1rem;box-shadow:0 5px 0 #a8660a}
+#acc summary::-webkit-details-marker{display:none}
+#al .ac{position:relative;overflow:hidden;color:#fff;border:2px solid #ffd36b;border-radius:1.3rem;padding:1.1rem .9rem;background:radial-gradient(circle at 90% 0,#ffffff30 0 4.5rem,transparent 4.6rem),radial-gradient(circle at 5% 100%,#17b3b080 0 5rem,transparent 5.1rem),linear-gradient(135deg,#1763b8,#0b2245);box-shadow:0 10px 22px #0005}
+#al .ac::before{content:"";display:block;width:2.8rem;height:2rem;border-radius:.4rem;margin:0 auto .4rem;background:linear-gradient(135deg,#ffe9a6,#c9962b)}
+#al .ac bdi{margin:.5rem 0;padding:.3rem;border:2px dashed #ffd36b;border-radius:.8rem;letter-spacing:.08em;font-weight:700;color:#ffe9a6}
+#r3{background:#128c4a;color:#fff;border:0;border-radius:2rem;padding:.4rem}
+#al .ac button{background:#fff;color:#0b2e66;border:0;border-radius:2rem;padding:.2rem 1rem}
+/* لوڈنگ کا نشان */
+#msg{bottom:calc(env(safe-area-inset-bottom,0px) + 4.8rem)}
+#msg.load{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:7rem;height:7rem;padding:0;border:0;border-radius:50%;font-size:0;background:var(--card);box-shadow:0 10px 30px #0005;display:block}
+#msg.load::before{content:"";position:absolute;inset:.45rem;border-radius:50%;border:.45rem solid #17b3b033;border-top-color:#17b3b0;border-right-color:#f2a72e;animation:spin 1s linear infinite}
+#msg.load::after{content:"🤝";position:absolute;inset:0;display:grid;place-items:center;font-size:2.6rem}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){#msg.load::before{animation-duration:4s}}
 </style></head><body><main id="lock" hidden style="max-width:22rem"><section><h2 id="lh">لاگ اِن</h2>
 <input id="uid" placeholder="👤 آئی ڈی" autocomplete="username"><input id="pw" type="password" placeholder="🔒 پاس ورڈ" autocomplete="current-password">
 <button id="go">داخل ہوں</button><p id="lm" role="status"></p></section></main><main id="main">
@@ -157,7 +172,8 @@ section{border-top-color:#17b3b0;border-radius:1.4rem}
 <details><summary>➕ نیا عہدیدار لکھیں</summary>
 <input id="o1" placeholder="عہدہ (مثلاً صدر)"><input id="o2" placeholder="نام"><input id="o3" inputmode="tel" placeholder="موبائل نمبر"><input id="o4" list="vl" placeholder="گاؤں">
 <button id="oadd">محفوظ کریں</button></details></section>
-<p id="msg" role="status">ریکارڈ کھل رہا ہے…</p>
+<p id="msg" class="load" role="status">ریکارڈ کھل رہا ہے…</p>
+<script>{const m=document.getElementById("msg");new MutationObserver(()=>m.classList.toggle("load",m.textContent.endsWith("…"))).observe(m,{childList:true,characterData:true,subtree:true})}</script>
 <div id="app" hidden>
 <section>
 <div id="sum"></div>
@@ -231,6 +247,9 @@ function draw(){
   const mi=el(card,"input","ph");mi.dir="ltr";contacts(card,m.mob);
   const slb=el(card,"button","sl","📄 رسید کی PDF");slb.type="button";slb.onclick=()=>slip(m.id);
   const eb=el(h,"button","ve","✏️");eb.type="button";eb.setAttribute("aria-label","درستی "+m.name);eb.onkeydown=e=>e.stopPropagation();
+  if(ADMIN){const del=el(h,"button","ve","🗑");del.type="button";del.setAttribute("aria-label","ممبر حذف کریں "+m.name);del.onkeydown=e=>e.stopPropagation();
+   del.onclick=async e=>{e.stopPropagation();if(!del.dataset.ok){del.dataset.ok=1;del.textContent="حذف؟";return}
+    del.disabled=true;try{const b=FS.batch();b.delete(FS.doc("members/"+m.id));b.delete(FS.doc("phones/"+m.id));await b.commit();say(m.name+" کو حذف کر دیا گیا۔")}catch(x){del.disabled=false;say("حذف نہیں ہو سکا۔")}};}
   eb.onclick=e=>{e.stopPropagation();card.classList.add("show");seen.add(m.id);editForm(card,[["نام",m.name],["ولدیت",m.father],["رکنیت نمبر",m.no],["موبائل نمبر",m.mob||""],["گاؤں",m.village]],async([name,father,no,mob,village])=>{
    if(!name||!village){say("نام اور گاؤں خالی نہیں ہو سکتے۔");return false}
    const other=no&&no!==m.no&&members.find(x=>x.id!==m.id&&x.no===no);if(other){say("یہ رکنیت نمبر پہلے سے موجود ہے: "+other.name+"۔");return false}
@@ -288,12 +307,30 @@ $("add").onclick=async()=>{
   if(members.some(m=>m.village===n))return say(n+" میں ممبر موجود ہیں، اس لیے نہیں ہٹایا جا سکتا۔");
   if(armed!==n){armed=n;x.textContent="دوبارہ دبائیں";return}armed="";await setV(n,true,n+" ہٹا دیا گیا۔")};
  const off=db.collection("officers");
- off.onSnapshot(sn=>{$("ol").replaceChildren(...[...sn.docs].sort((a,b)=>a.id.localeCompare(b.id)).map(doc=>{
+ off.onSnapshot(sn=>{$("ol").replaceChildren(...[...sn.docs].filter(d=>d.id!=="account").sort((a,b)=>a.id.localeCompare(b.id)).map(doc=>{
   const v=doc.data(),li=document.createElement("li"),add=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;li.append(e);return e};
   li.dataset.post=v.post;add("b",v.name);const info=add("div","📞 ");const num=document.createElement("bdi");num.textContent=v.mob;info.append(num," | گاؤں: "+v.village);contacts(li,v.mob);
   const x=add("button","ہٹائیں");x.className="del";
   x.onclick=async()=>{if(x.dataset.ok){try{await off.doc(doc.id).delete()}catch(e){say("ہٹایا نہیں جا سکا۔")}}else{x.dataset.ok=1;x.textContent="ہٹانے کے لیے دوبارہ دبائیں"}};
   return li}));emptyPosts(sn.docs.map(d=>d.data().post))},()=>say("عہدیداران کی فہرست نہیں کھلی۔"));
+ const acc=document.createElement("section");acc.id="acc";
+ acc.innerHTML='<details><summary>💳 فیس جمع کریں</summary><div id="al"></div><input id="r1" inputmode="numeric" placeholder="آپ کا رکنیت نمبر"><input id="r2" inputmode="numeric" placeholder="بھیجی گئی رقم (روپے)"><button id="r3" type="button">📤 رسید WhatsApp کریں</button><div id="af2" hidden><input id="a1" placeholder="بینک / ایزی پیسہ / جیز کیش"><input id="a2" placeholder="اکاؤنٹ کا نام"><input id="a3" dir="ltr" placeholder="اکاؤنٹ نمبر"><button id="a4" type="button">➕ اکاؤنٹ شامل کریں</button></div></details>';
+ document.querySelector("#main>header").after(acc);
+ $("r3").onclick=()=>{const no=$("r1").value.trim(),amt=$("r2").value.trim();
+  if(!no||!amt)return say("رکنیت نمبر اور رقم لکھیں۔");
+  window.open("https://wa.me/923152747091?text="+encodeURIComponent("السلام علیکم، میں نے کمیٹی کی فیس بھیج دی ہے۔\nرکنیت نمبر: "+no+"\nرقم: "+amt+" روپے\nرسید کا اسکرین شاٹ ساتھ بھیج رہا ہوں۔"),"_blank","noopener")};
+ const adoc=off.doc("account");let accs=[];
+ const save=async l=>{try{await adoc.set({post:"account",name:"",list:l});say("محفوظ ہو گیا۔");return true}catch(e){say("محفوظ نہیں ہوا۔");return false}};
+ adoc.onSnapshot(d=>{accs=d.data()?.list||[];$("af2").hidden=!ADMIN;$("al").replaceChildren();
+  if(!accs.length)$("al").textContent="ابھی کوئی اکاؤنٹ درج نہیں۔";
+  accs.forEach((a,i)=>{const c=document.createElement("div");c.className="ac";$("al").append(c);
+   for(const[tag,t]of[["b",a.bank],["p",a.title],["bdi",a.num]]){const e=document.createElement(tag);e.textContent=t;c.append(e)}
+   const btn=(t,f)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>f(b);c.append(b)};
+   btn("📋 نمبر کاپی کریں",async()=>{try{await navigator.clipboard.writeText(a.num);say("نمبر کاپی ہو گیا۔")}catch(e){say("کاپی نہیں ہوا۔")}});
+   if(ADMIN)btn("ہٹائیں",b=>{if(b.dataset.ok)save(accs.filter((_,j)=>j!==i));else{b.dataset.ok=1;b.textContent="دوبارہ دبائیں"}})})},()=>say("اکاؤنٹ کی تفصیل نہیں کھلی۔"));
+ $("a4").onclick=async()=>{const a={bank:$("a1").value.trim(),title:$("a2").value.trim(),num:$("a3").value.trim()};
+  if(!a.bank||!a.num)return say("بینک کا نام اور نمبر لکھیں۔");
+  if(await save([...accs,a]))$("a1").value=$("a2").value=$("a3").value=""};
  $("oadd").onclick=async()=>{
   const v={post:$("o1").value.trim(),name:$("o2").value.trim(),mob:$("o3").value.trim(),village:$("o4").value.trim()};
   if(!v.post||!v.name)return say("عہدہ اور نام لکھیں۔");
