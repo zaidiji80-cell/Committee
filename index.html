@@ -164,6 +164,26 @@ section{border-top-color:#17b3b0;border-radius:1.4rem}
 #msg.load::after{content:"🤝";position:absolute;inset:0;display:grid;place-items:center;font-size:2.6rem}
 @keyframes spin{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){#msg.load::before{animation-duration:4s}}
+/* شاہی ڈیزائن */
+:root{--bg:#f7f3e8;--card:#fffdf7;--g:#0d3b66;--line:#e6d5a3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#070d18;--card:#111c2e;--g:#f1cf73;--line:#3a3520}}
+html body{background:radial-gradient(circle at 50% 0,#d9b45433,transparent 24rem),var(--bg)}
+html body main#main>header{border:2px solid #f1cf73;outline:1px solid #f1cf73;outline-offset:5px;border-radius:11rem 11rem 1.6rem 1.6rem;padding:2rem .9rem 1.6rem;margin:.5rem 0 1.6rem;background:radial-gradient(circle at 50% 14%,#f1cf7340,transparent 13rem),repeating-conic-gradient(from 45deg,#ffffff07 0 25%,transparent 0 50%) 0 0/28px 28px,linear-gradient(175deg,#124a7a,#0a2342 55%,#061428);box-shadow:0 18px 40px #06142866}
+html body main#main>header img{border-radius:50%;border:4px solid #fff8e1;box-shadow:0 0 0 4px #c9992f,0 0 0 9px #0a2342,0 0 0 11px #f1cf73;animation:glow 3s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 4px #c9992f,0 0 0 9px #0a2342,0 0 0 11px #f1cf73,0 0 34px 16px #f1cf7388}}
+html body main#main>header h1{background:linear-gradient(100deg,#b8862b,#ffeaa0 30%,#d4a63d 50%,#fff3bf 70%,#b8862b);color:#0a2342;border:2px solid #fff3bf;border-radius:3rem;box-shadow:0 8px 20px #0007,inset 0 0 0 3px #0a234233;text-shadow:0 1px 0 #fff8;margin:1.5rem 0 1.1rem}
+html body main#main>header p:first-of-type{border:1px solid #f1cf73;color:#ffe9a6;background:#ffffff0d}
+html body header button#ob{background:linear-gradient(180deg,#ffeaa0,#c9992f);color:#0a2342;border:2px solid #fff3bf;box-shadow:0 5px 0 #7d5c14,0 10px 18px #0006}
+html body main#main section{border:1px solid var(--line);border-top:4px solid #c9992f;border-radius:1.5rem;box-shadow:0 10px 28px #0a23421f}
+html body #main #sum>div{border:2px solid #f1cf73!important;border-radius:1.3rem!important;box-shadow:0 8px 18px #0004}
+html body #main #sum>div:nth-child(1){background:linear-gradient(140deg,#1a5c96,#08203d)}
+html body #main #sum>div:nth-child(2){background:linear-gradient(140deg,#117a65,#06362d)}
+html body #main #sum>div.lt{background:linear-gradient(140deg,#a8324a,#4a0d1c)}
+html body #main #sum>div:last-child{background:linear-gradient(140deg,#e8bd55,#9a6f17)}
+html body #vbtn{background:linear-gradient(135deg,#124a7a,#061428);color:#ffe9a6;border:2px solid #f1cf73}
+html body #q{border:2px solid #c9992f;background:var(--card)}
+html body .m{border-radius:1.4rem;box-shadow:0 8px 22px #0a23422b}
+@media(prefers-reduced-motion:reduce){html body main#main>header img{animation:none}}
 </style></head><body><main id="lock" hidden style="max-width:22rem"><section><h2 id="lh">لاگ اِن</h2>
 <input id="uid" placeholder="👤 آئی ڈی" autocomplete="username"><input id="pw" type="password" placeholder="🔒 پاس ورڈ" autocomplete="current-password">
 <button id="go">داخل ہوں</button><p id="lm" role="status"></p></section></main><main id="main">
