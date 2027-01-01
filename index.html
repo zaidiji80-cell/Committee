@@ -249,6 +249,8 @@ html body main#main>header p.adr{display:flex;flex-direction:column;align-items:
 html body main#main>header p.adr b{color:#f1cf73;font-size:1.1rem}
 html body main#main>header p.adr span{white-space:nowrap;font-size:.92em}
 html body main#main>header p.adr a{margin-top:.4rem;padding:0 1.2rem;border-radius:2rem;border:1px solid #f1cf73;color:#ffe9a6;text-decoration:none}
+#adms summary{text-align:center;font-size:1.15rem;cursor:pointer}#nf input,#nf button{display:block;width:100%;box-sizing:border-box;margin:.5rem 0;font:inherit;border-radius:2rem;border:2px solid #c9992f;padding:.4rem 1rem}#al2{list-style:none;padding:0}#al2 li{padding:.4rem 0;border-bottom:1px solid var(--line)}
+body:not(.admin) #adms{display:none!important}
 </style></head><body><main id="lock" hidden style="max-width:22rem"><section><h2 id="lh">لاگ اِن</h2>
 <input id="uid" placeholder="👤 آئی ڈی" autocomplete="username"><input id="pw" type="password" placeholder="🔒 پاس ورڈ" autocomplete="current-password">
 <button id="go">داخل ہوں</button><p id="lm" role="status"></p></section></main><main id="main">
@@ -581,5 +583,24 @@ FBR.then(()=>{let v;try{v=sessionStorage.getItem("mode")}catch(e){}keep();if(v==
 /* گاؤں اور ممبر کے ➕ فہرست کے آخر میں */
 (()=>{const g=i=>document.getElementById(i),vm=g("vm"),d=vm&&vm.closest("details");
 if(g("vb")&&d&&g("nm")){g("vb").after(g("nm"));g("nm").after(d)}})();
+</script>
+<script>
+/* ایڈمن بنانا / ہٹانا: صرف مالک (role = owner) */
+FBR.then(async()=>{if(!ADMIN)return;let me;try{me=await FS.doc("admins/"+AU.currentUser.uid).get()}catch(e){return}
+if(me.data()?.role!=="owner")return;
+const g=i=>document.getElementById(i),sec=document.createElement("section");sec.id="adms";
+sec.innerHTML='<details><summary>👥 ایڈمن سنبھالیں</summary><form id="nf"><input id="ne" type="email" autocomplete="off" placeholder="نئے ایڈمن کا ای میل"><input id="np" type="text" autocomplete="off" placeholder="پاس ورڈ (کم از کم 6)"><button type="submit">➕ نیا ایڈمن</button></form><p id="nm2" role="status"></p><ul id="al2"></ul></details>';
+g("vw").after(sec);const msg=t=>g("nm2").textContent=t;
+const load=async()=>{const q=await FS.collection("admins").get();g("al2").replaceChildren();
+ q.docs.forEach(d=>{const{role,email}=d.data(),li=document.createElement("li");li.textContent=role==="owner"?"👑 آپ (مالک)":(email||d.id);
+  if(role!=="owner"){const b=document.createElement("button");b.type="button";b.textContent="ہٹائیں";
+   b.onclick=async()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent="دوبارہ دبائیں";return}try{await FS.doc("admins/"+d.id).delete();msg("ایڈمن ہٹا دیا گیا۔");load()}catch(e){msg("نہیں ہٹا۔")}};li.append(" ",b)}
+  g("al2").append(li)})};
+g("nf").onsubmit=async e=>{e.preventDefault();const email=g("ne").value.trim(),pw=g("np").value;
+ if(!email||pw.length<6)return msg("ای میل اور کم از کم 6 حروف کا پاس ورڈ لکھیں۔");
+ msg("بن رہا ہے…");const app=firebase.apps.find(a=>a.name==="new")||firebase.initializeApp(firebase.app().options,"new"),au=app.auth();
+ try{await au.setPersistence("none");const c=await au.createUserWithEmailAndPassword(email,pw);await FS.doc("admins/"+c.user.uid).set({role:"admin",email});await au.signOut();g("nf").reset();msg("ایڈمن بن گیا۔");load()}
+ catch(x){msg(x.code==="auth/email-already-in-use"?"اس ای میل کا اکاؤنٹ پہلے سے ہے، دوسرا ای میل لکھیں۔":"نہیں بنا: "+(x.code||x.message))}};
+load().catch(()=>msg("فہرست نہیں کھلی۔ Firebase Rules چیک کریں۔"))});
 </script>
 </body></html>
