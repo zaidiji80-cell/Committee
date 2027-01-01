@@ -199,6 +199,9 @@ body.login #adm,body.admin #adm{display:block}
 body.login #lf{display:block!important}body.login #af{display:none!important}
 body.login #main>:not(header):not(#msg),body.login #ob{display:none!important}
 body.viewer #pdf,body.viewer #yr,body.viewer #bkx,body.viewer #va,body.viewer #vb,body.viewer details:has(>#vm),body.viewer #nm,body.viewer #os details,body.viewer .ve,body.viewer #af2{display:none!important}
+#vn{text-align:center}#vn[hidden]{display:none}#vn input,#vn button,#vwb{display:block;width:100%;box-sizing:border-box;margin:.5rem 0;font:inherit;border-radius:2rem;border:2px solid #c9992f;padding:.4rem 1rem}#vn input{direction:ltr;text-align:center}
+#vwl{list-style:none;padding:0;margin:0}#vwl li{padding:.4rem 0;border-bottom:1px solid var(--line)}
+body:not(.admin) #vw{display:none!important}
 </style></head><body><main id="lock" hidden style="max-width:22rem"><section><h2 id="lh">لاگ اِن</h2>
 <input id="uid" placeholder="👤 آئی ڈی" autocomplete="username"><input id="pw" type="password" placeholder="🔒 پاس ورڈ" autocomplete="current-password">
 <button id="go">داخل ہوں</button><p id="lm" role="status"></p></section></main><main id="main">
@@ -490,7 +493,24 @@ g("main").querySelector("header").after(gate);
 const hm=document.createElement("button");hm.type="button";hm.id="hm";hm.textContent="🏠 پہلی اسکرین";g("adm").before(hm);
 const keep=v=>{try{v?sessionStorage.setItem("mode",v):sessionStorage.removeItem("mode")}catch(e){}};
 const mode=m=>{B.classList.remove("home","viewer","admin","login");B.classList.add(m);scrollTo(0,0)};
-g("gv").onclick=()=>{keep();g("main").classList.add("ro");mode("viewer")};
+ const clean=v=>v.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g,"").replace(/^(0092|92)/,"0"),ok=v=>/^03\d{9}$/.test(v);
+const vf=document.createElement("form");vf.id="vn";vf.hidden=true;
+vf.innerHTML='<input id="vm1" type="tel" inputmode="numeric" autocomplete="tel" placeholder="اپنا موبائل نمبر لکھیں"><button type="submit">ریکارڈ دیکھیں</button><p id="vm2" role="status">آپ کا نمبر اور دیکھنے کا وقت ایڈمن کو نظر آئے گا۔</p>';
+gate.append(vf);
+const see=n=>{FS.collection("views").add({mob:n,at:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});keep();g("main").classList.add("ro");mode("viewer")};
+g("gv").onclick=()=>{let n="";try{n=localStorage.getItem("viewMob")||""}catch(e){}if(ok(n))return see(n);vf.hidden=false;g("vm1").focus()};
+vf.onsubmit=e=>{e.preventDefault();const n=clean(g("vm1").value);if(!ok(n)){g("vm2").textContent="پورا نمبر لکھیں، مثلاً 03001234567";return}try{localStorage.setItem("viewMob",n)}catch(x){}see(n)};
+const vw=document.createElement("section");vw.id="vw";
+vw.innerHTML='<button type="button" id="vwb">👁 کس نے دیکھا</button><ul id="vwl"></ul>';
+gate.after(vw);
+g("vwb").onclick=async()=>{const l=g("vwl"),say=t=>{const li=document.createElement("li");li.textContent=t;l.append(li)};
+ l.replaceChildren();say("لوڈ ہو رہا ہے…");
+ try{const v=await FS.collection("views").orderBy("at","desc").limit(50).get(),p=await FS.collection("phones").get(),who={},names={};
+  p.docs.forEach(d=>{const m=clean(String(d.data().mob||""));if(m)(who[m]=who[m]||[]).push(d.id)});
+  for(const d of v.docs){const m=d.data().mob;for(const id of who[m]||[])if(!(id in names)){const x=(await FS.doc("members/"+id).get()).data();names[id]=x?x.name+" ("+x.village+")":""}}
+  l.replaceChildren();if(v.empty)say("ابھی کسی نے نہیں دیکھا۔");
+  v.docs.forEach(d=>{const{mob,at}=d.data(),n=(who[mob]||[]).map(i=>names[i]).filter(Boolean).join("، ");say((n||"نامعلوم نمبر")+" — "+mob+(at?" — "+at.toDate().toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"numeric",minute:"2-digit",hour12:true}):""))})
+ }catch(e){l.replaceChildren();say("فہرست نہیں کھلی۔ Firebase Rules چیک کریں۔")}};
  g("li").onclick=null;
 g("lf").onsubmit=async e=>{e.preventDefault();const id=g("em").value.trim(),pw=g("ep").value,m=g("am");
  if(!id||!pw){m.textContent="آئی ڈی اور پاس ورڈ لکھیں۔";return}
