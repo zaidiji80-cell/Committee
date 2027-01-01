@@ -188,6 +188,16 @@ html body #vbtn{background:linear-gradient(135deg,#124a7a,#061428);color:#ffe9a6
 html body #q{border:2px solid #c9992f;background:var(--card)}
 html body .m{border-radius:1.4rem;box-shadow:0 8px 22px #0a23422b}
 @media(prefers-reduced-motion:reduce){html body main#main>header img{animation:none}}
+/* پہلی اسکرین */
+#gate,#hm,#adm{display:none}
+#gate button,#hm{font:inherit;border:2px solid #f1cf73;border-radius:2rem;cursor:pointer}
+#gate button{display:block;width:100%;margin:1rem 0;padding:.6rem;font-size:1.25rem;color:#ffe9a6;background:linear-gradient(135deg,#124a7a,#061428);box-shadow:0 6px 16px #0004}
+body.home #gate{display:block}
+body.home #main>:not(header):not(#gate):not(#msg),body.home #ob{display:none!important}
+body.viewer #hm,body.admin #hm,body.login #hm{display:block;margin:1rem auto;padding:.3rem 1.2rem;background:var(--card);color:var(--g)}
+body.login #adm,body.admin #adm{display:block}
+body.login #main>:not(header):not(#msg),body.login #ob{display:none!important}
+body.viewer #bkx,body.viewer #va,body.viewer #vb,body.viewer details:has(>#vm),body.viewer #nm,body.viewer #os details,body.viewer .ve,body.viewer #af2{display:none!important}
 </style></head><body><main id="lock" hidden style="max-width:22rem"><section><h2 id="lh">لاگ اِن</h2>
 <input id="uid" placeholder="👤 آئی ڈی" autocomplete="username"><input id="pw" type="password" placeholder="🔒 پاس ورڈ" autocomplete="current-password">
 <button id="go">داخل ہوں</button><p id="lm" role="status"></p></section></main><main id="main">
@@ -470,5 +480,19 @@ g("im").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text()
  for(const n of["villages","officers"])for(const[i,d]of Object.entries(o[n]||{}))ops.push([n+"/"+i,d]);
  for(let k=0;k<ops.length;k+=400){const b=FS.batch();ops.slice(k,k+400).forEach(([p,d])=>b.set(FS.doc(p),d));await b.commit();say("اپلوڈ ہو رہا ہے…")}
  say("مکمل: "+Object.keys(o.members).length+" ممبر اپلوڈ ہو گئے۔")}catch(x){say("اپلوڈ نہیں ہوا: "+(x.code||x.message))}}})();
+</script>
+<script>
+(()=>{const g=i=>document.getElementById(i),B=document.body;
+const gate=document.createElement("div");gate.id="gate";
+gate.innerHTML='<button type="button" id="gv">👁 صرف دیکھنے والے</button><button type="button" id="ga">🔐 ایڈمن</button>';
+g("main").querySelector("header").after(gate);
+const hm=document.createElement("button");hm.type="button";hm.id="hm";hm.textContent="🏠 پہلی اسکرین";g("adm").before(hm);
+const keep=v=>{try{v?sessionStorage.setItem("mode",v):sessionStorage.removeItem("mode")}catch(e){}};
+const mode=m=>{B.classList.remove("home","viewer","admin","login");B.classList.add(m);scrollTo(0,0)};
+g("gv").onclick=()=>{keep();g("main").classList.add("ro");mode("viewer")};
+g("ga").onclick=async()=>{keep("admin");await FBR;if(ADMIN){mode("admin")}else{mode("login");g("adm").querySelector("details").open=true}};
+hm.onclick=()=>{keep();location.reload()};
+mode("home");
+FBR.then(()=>{let v;try{v=sessionStorage.getItem("mode")}catch(e){}if(v==="admin"&&ADMIN)mode("admin")})})();
 </script>
 </body></html>
