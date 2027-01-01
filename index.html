@@ -196,6 +196,7 @@ body.home #gate{display:block}
 body.home #main>:not(header):not(#gate):not(#msg),body.home #ob{display:none!important}
 body.viewer #hm,body.admin #hm,body.login #hm{display:block;margin:1rem auto;padding:.3rem 1.2rem;background:var(--card);color:var(--g)}
 body.login #adm,body.admin #adm{display:block}
+body.login #lf{display:block!important}body.login #af{display:none!important}
 body.login #main>:not(header):not(#msg),body.login #ob{display:none!important}
 body.viewer #bkx,body.viewer #va,body.viewer #vb,body.viewer details:has(>#vm),body.viewer #nm,body.viewer #os details,body.viewer .ve,body.viewer #af2{display:none!important}
 </style></head><body><main id="lock" hidden style="max-width:22rem"><section><h2 id="lh">لاگ اِن</h2>
@@ -467,7 +468,7 @@ $("pdf").onclick=async()=>{
 const logo=document.querySelector("header img").cloneNode(),title=document.createElement("h1");title.textContent=document.querySelector("header h1").textContent;$("lock").querySelector("section").prepend(logo,title);
 const nh=$("nm").querySelector("h2"),tg=()=>nh.setAttribute("aria-expanded",$("nm").classList.toggle("open"));
 nh.onclick=tg;nh.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tg()}};$("back").onclick=()=>only(false);
-</script><section id="adm"><details><summary>🔐 ایڈمن لاگ اِن</summary><div id="lf"><input id="em" type="email" placeholder="ای میل"><input id="ep" type="password" placeholder="پاس ورڈ"><button id="li" type="button">لاگ اِن</button></div>
+</script><section id="adm"><details><summary>🔐 ایڈمن لاگ اِن</summary><form id="lf" method="post"><input id="em" name="username" type="email" autocomplete="username" placeholder="ای میل (آئی ڈی)"><input id="ep" name="password" type="password" autocomplete="current-password" placeholder="پاس ورڈ"><button id="li" type="submit">لاگ اِن</button></form>
 <div id="af" hidden><p id="uid"></p><button id="ex" type="button">بیک اپ ڈاؤن لوڈ کریں</button><label>بیک اپ فائل اپلوڈ کریں<input id="im" type="file" accept=".json"></label><button id="lo" type="button">لاگ آؤٹ</button></div><p id="am" role="status"></p></details></section>
 <script>
 (()=>{const g=i=>document.getElementById(i),say=t=>g("am").textContent=t;
@@ -490,9 +491,17 @@ const hm=document.createElement("button");hm.type="button";hm.id="hm";hm.textCon
 const keep=v=>{try{v?sessionStorage.setItem("mode",v):sessionStorage.removeItem("mode")}catch(e){}};
 const mode=m=>{B.classList.remove("home","viewer","admin","login");B.classList.add(m);scrollTo(0,0)};
 g("gv").onclick=()=>{keep();g("main").classList.add("ro");mode("viewer")};
-g("ga").onclick=async()=>{keep("admin");await FBR;if(ADMIN){mode("admin")}else{mode("login");g("adm").querySelector("details").open=true}};
+ g("li").onclick=null;
+g("lf").onsubmit=async e=>{e.preventDefault();const id=g("em").value.trim(),pw=g("ep").value,m=g("am");
+ if(!id||!pw){m.textContent="آئی ڈی اور پاس ورڈ لکھیں۔";return}
+ m.textContent="چیک ہو رہا ہے…";
+ try{await AU.signInWithEmailAndPassword(id,pw)}catch(x){m.textContent="آئی ڈی یا پاس ورڈ غلط ہے۔";return}
+ keep("admin");try{if(window.PasswordCredential)await navigator.credentials.store(new PasswordCredential({id,password:pw}))}catch(x){}
+ location.reload()};
+g("ga").onclick=async()=>{keep();mode("login");g("adm").querySelector("details").open=true;
+ try{if(window.PasswordCredential){const c=await navigator.credentials.get({password:true,mediation:"optional"});if(c){g("em").value=c.id;g("ep").value=c.password}}}catch(x){}};
 hm.onclick=()=>{keep();location.reload()};
 mode("home");
-FBR.then(()=>{let v;try{v=sessionStorage.getItem("mode")}catch(e){}if(v==="admin"&&ADMIN)mode("admin")})})();
+FBR.then(()=>{let v;try{v=sessionStorage.getItem("mode")}catch(e){}keep();if(v==="admin"&&ADMIN)mode("admin")})})();
 </script>
 </body></html>
