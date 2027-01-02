@@ -255,6 +255,15 @@ body:not(.admin) #adms{display:none!important}
 #vwl li b,#vwl li small{display:block;text-align:right}#vwl li.sum{text-align:center;font-weight:700;color:var(--g)}
 #vt{position:fixed;z-index:60;left:1rem;right:1rem;top:calc(env(safe-area-inset-top,0px) + .6rem);padding:.5rem 1rem;border-radius:1rem;background:#0a2342;color:#ffe9a6;border:2px solid #f1cf73;text-align:center;box-shadow:0 8px 20px #0006}#vt[hidden]{display:none}body:not(.admin) #vt{display:none!important}
 #al2 li{white-space:pre-line;text-align:center}#al2 li:first-child::first-line{color:var(--g);font-size:1.25rem;font-weight:700}
+/* مالک کا کارڈ */
+html body #main#main #adms{background:linear-gradient(160deg,#124a7a,#061428);border:2px solid #f1cf73}
+#main#main #adms summary{color:#ffe9a6}
+#main#main #nf input{background:#fffdf7;color:#0a2342}
+#main#main #nf button{background:linear-gradient(100deg,#b8862b,#ffeaa0 45%,#c9992f);color:#0a2342;border-color:#fff3bf}
+#nm2{color:#fff;text-align:center}
+#main#main #al2 li{color:#fff;border:0}
+#main#main #al2 li:first-child{color:#0a2342;margin-top:.8rem;padding:.8rem .5rem;border-radius:2.5rem;border:3px double #7d5c14;background:linear-gradient(110deg,#c9992f,#ffeaa0 35%,#d4a63d 60%,#fff3bf 80%,#c9992f);box-shadow:0 8px 20px #0007;font-weight:700}
+#main#main #al2 li:first-child::first-line{color:#0a2342;font-size:1.6rem}
 </style></head><body><main id="lock" hidden style="max-width:22rem"><section><h2 id="lh">لاگ اِن</h2>
 <input id="uid" placeholder="👤 آئی ڈی" autocomplete="username"><input id="pw" type="password" placeholder="🔒 پاس ورڈ" autocomplete="current-password">
 <button id="go">داخل ہوں</button><p id="lm" role="status"></p></section></main><main id="main">
@@ -596,7 +605,7 @@ const g=i=>document.getElementById(i),sec=document.createElement("section");sec.
 sec.innerHTML='<details><summary>👥 ایڈمن سنبھالیں</summary><form id="nf"><input id="ne" type="email" autocomplete="off" placeholder="نئے ایڈمن کا ای میل"><input id="np" type="text" autocomplete="off" placeholder="پاس ورڈ (کم از کم 6)"><button type="submit">➕ نیا ایڈمن</button></form><p id="nm2" role="status"></p><ul id="al2"></ul></details>';
 g("vw").after(sec);const msg=t=>g("nm2").textContent=t;
 const load=async()=>{const q=await FS.collection("admins").get();g("al2").replaceChildren();
- q.docs.forEach(d=>{const{role,email}=d.data(),li=document.createElement("li");li.textContent=role==="owner"?"👑 زاہد اقبال\nمنتظمِ اعلیٰ\n🤝 خدمتِ خلق ہمارا مشن":(email||d.id);
+ q.docs.forEach(d=>{const{role,email}=d.data(),li=document.createElement("li");li.textContent=role==="owner"?"👑 زاہد اقبال\n🤝 خدمتِ خلق ہمارا مشن":(email||d.id);
   if(role!=="owner"){const b=document.createElement("button");b.type="button";b.textContent="ہٹائیں";
    b.onclick=async()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent="دوبارہ دبائیں";return}try{await FS.doc("admins/"+d.id).delete();msg("ایڈمن ہٹا دیا گیا۔");load()}catch(e){msg("نہیں ہٹا۔")}};li.append(" ",b)}
   g("al2").append(li)})};
