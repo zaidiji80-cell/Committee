@@ -251,6 +251,9 @@ html body main#main>header p.adr span{white-space:nowrap;font-size:.92em}
 html body main#main>header p.adr a{margin-top:.4rem;padding:0 1.2rem;border-radius:2rem;border:1px solid #f1cf73;color:#ffe9a6;text-decoration:none}
 #adms summary{text-align:center;font-size:1.15rem;cursor:pointer}#nf input,#nf button{display:block;width:100%;box-sizing:border-box;margin:.5rem 0;font:inherit;border-radius:2rem;border:2px solid #c9992f;padding:.4rem 1rem}#al2{list-style:none;padding:0}#al2 li{padding:.4rem 0;border-bottom:1px solid var(--line)}
 body:not(.admin) #adms{display:none!important}
+#vwb .vc{display:inline-block;margin:0 .4rem;padding:0 .7rem;border-radius:2rem;background:#0d3b66;color:#ffe9a6}#vwb .vb2{display:inline-block;padding:0 .7rem;border-radius:2rem;background:#b3261e;color:#fff}
+#vwl li b,#vwl li small{display:block;text-align:right}#vwl li.sum{text-align:center;font-weight:700;color:var(--g)}
+#vt{position:fixed;z-index:60;left:1rem;right:1rem;top:calc(env(safe-area-inset-top,0px) + .6rem);padding:.5rem 1rem;border-radius:1rem;background:#0a2342;color:#ffe9a6;border:2px solid #f1cf73;text-align:center;box-shadow:0 8px 20px #0006}#vt[hidden]{display:none}body:not(.admin) #vt{display:none!important}
 </style></head><body><main id="lock" hidden style="max-width:22rem"><section><h2 id="lh">لاگ اِن</h2>
 <input id="uid" placeholder="👤 آئی ڈی" autocomplete="username"><input id="pw" type="password" placeholder="🔒 پاس ورڈ" autocomplete="current-password">
 <button id="go">داخل ہوں</button><p id="lm" role="status"></p></section></main><main id="main">
@@ -602,5 +605,27 @@ g("nf").onsubmit=async e=>{e.preventDefault();const email=g("ne").value.trim(),p
  try{await au.setPersistence("none");const c=await au.createUserWithEmailAndPassword(email,pw);await FS.doc("admins/"+c.user.uid).set({role:"admin",email});await au.signOut();g("nf").reset();msg("ایڈمن بن گیا۔");load()}
  catch(x){msg(x.code==="auth/email-already-in-use"?"اس ای میل کا اکاؤنٹ پہلے سے ہے، دوسرا ای میل لکھیں۔":"نہیں بنا: "+(x.code||x.message))}};
 load().catch(()=>msg("فہرست نہیں کھلی۔ Firebase Rules چیک کریں۔"))});
+</script>
+<script>
+/* ویوز: ہر آدمی ایک بار، گنتی اور نئے کی اطلاع */
+FBR.then(()=>{if(!ADMIN)return;const g=i=>document.getElementById(i),B=g("vwb"),L=g("vwl");if(!B||!L)return;
+const clean=v=>String(v||"").replace(/\D/g,"").replace(/^(0092|92)/,"0"),el=(p,t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;p.append(e);return e};
+const toast=el(document.body,"div","","vt");toast.id="vt";toast.hidden=true;let timer;
+const note=t=>{toast.textContent=t;toast.hidden=false;clearTimeout(timer);timer=setTimeout(()=>toast.hidden=true,6000)};
+let docs=[],open=false,phones,names={},first=true,run=0,shownSeen=0;
+const seen=()=>{try{return +localStorage.getItem("viewSeen")||0}catch(e){return 0}},ms=d=>d.data({serverTimestamps:"estimate"}).at?.toMillis()||0;
+const who=async m=>{if(!phones){phones={};(await FS.collection("phones").get()).docs.forEach(d=>{const n=clean(d.data().mob);if(n)(phones[n]=phones[n]||[]).push(d.id)})}
+ const out=[];for(const id of phones[m]||[]){if(!(id in names)){const x=(await FS.doc("members/"+id).get()).data();names[id]=x?x.name+" ("+x.village+")":""}if(names[id])out.push(names[id])}return out.join("، ")};
+const badge=()=>{const s0=seen(),n=new Set(docs.filter(d=>ms(d)>s0).map(d=>d.data().mob)).size;B.textContent="👁 کس نے دیکھا";if(docs.length)el(B,"span"," "+docs.length+(docs.length===100?"+":""),"vc");if(n)el(B,"span","🔴 "+n+" نئے","vb2")};
+const draw=async()=>{const me=++run,by=new Map;docs.forEach(d=>{const m=d.data().mob,o=by.get(m)||{c:0,t:ms(d)};o.c++;by.set(m,o)});
+ const rows=[];for(const[m,o]of by)rows.push({m,...o,n:await who(m)});if(me!==run||!open)return;
+ L.replaceChildren();el(L,"li",rows.length?"👥 "+rows.length+" لوگ — "+docs.length+" بار دیکھا":"ابھی کسی نے نہیں دیکھا۔","sum");
+ rows.forEach(r=>{const li=el(L,"li","");el(li,"b",(r.n||"نامعلوم نمبر")+(r.t>shownSeen?" 🔴 نیا":""));const p=el(li,"small","");el(p,"bdi",r.m);el(p,"span"," • "+r.c+" بار • ");
+  el(p,"bdi",new Date(r.t).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"numeric",minute:"2-digit",hour12:true}))})};
+const mark=()=>{try{localStorage.setItem("viewSeen",String(Math.max(Date.now(),...docs.map(ms))))}catch(e){}};
+B.onclick=async()=>{open=!open;if(!open){L.replaceChildren();return}shownSeen=seen();mark();badge();try{await draw()}catch(e){L.replaceChildren();el(L,"li","فہرست نہیں کھلی۔")}};
+FS.collection("views").orderBy("at","desc").limit(100).onSnapshot(q=>{const added=first?[]:q.docChanges().filter(c=>c.type==="added");docs=q.docs;first=false;
+ if(open)mark();badge();if(open)draw().catch(()=>{});
+ if(added.length){const m=added[0].doc.data().mob;who(m).catch(()=>"").then(n=>note("👁 نیا ویور: "+(n||m)))}},()=>{B.textContent="👁 کس نے دیکھا (فہرست نہیں کھلی)"})});
 </script>
 </body></html>
