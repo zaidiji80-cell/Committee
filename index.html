@@ -605,15 +605,19 @@ if(me.data()?.role!=="owner")return;
 const g=i=>document.getElementById(i),sec=document.createElement("section");sec.id="adms";
 sec.innerHTML='<details><summary>👥 ایڈمن سنبھالیں</summary><form id="nf"><input id="ne" type="text" dir="ltr" autocomplete="off" placeholder="موبائل نمبر یا ای میل"><input id="np" type="text" autocomplete="off" placeholder="پاس ورڈ (کم از کم 6)"><button type="submit">➕ نیا ایڈمن</button></form><p id="nm2" role="status"></p><ul id="al2"></ul></details>';
 g("vw").after(sec);const msg=t=>g("nm2").textContent=t;
-const load=async()=>{const q=await FS.collection("admins").get();g("al2").replaceChildren();
- q.docs.forEach(d=>{const{role,email}=d.data(),li=document.createElement("li");li.textContent=role!=="owner"&&email?.endsWith("@committee.app")?email.split("@")[0]:role==="owner"?"👑 زاہد اقبال\n🤝 خدمتِ خلق ہمارا مشن":(email||d.id);
+const num=v=>String(v||"").replace(/\D/g,"").replace(/^(0092|92)/,"0"),cache={};let ph;
+const nameOf=async n=>{if(!(n in cache)){if(!ph)ph=(await FS.collection("phones").get()).docs;const d=ph.find(x=>num(x.data().mob)===n),m=d&&(await FS.doc("members/"+d.id).get()).data();cache[n]=m?m.name+" ("+m.village+")":""}return cache[n]};
+let run=0;const load=async()=>{const me=++run,q=await FS.collection("admins").get(),who={};
+ for(const d of q.docs){const e=d.data().email;if(e?.endsWith("@committee.app"))who[d.id]=await nameOf(e.split("@")[0]).catch(()=>"")}
+ if(me!==run)return;g("al2").replaceChildren();
+ q.docs.forEach(d=>{const{role,email}=d.data(),li=document.createElement("li");li.textContent=role!=="owner"&&email?.endsWith("@committee.app")?(who[d.id]||"ریکارڈ میں نام نہیں")+"\n"+email.split("@")[0]:role==="owner"?"👑 زاہد اقبال\n🤝 خدمتِ خلق ہمارا مشن":(email||d.id);
   if(role!=="owner"){const b=document.createElement("button");b.type="button";b.textContent="ہٹائیں";
    b.onclick=async()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent="دوبارہ دبائیں";return}try{await FS.doc("admins/"+d.id).delete();msg("ایڈمن ہٹا دیا گیا۔");load()}catch(e){msg("نہیں ہٹا۔")}};li.append(" ",b)}
   g("al2").append(li)})};
 g("nf").onsubmit=async e=>{e.preventDefault();const email=toMail(g("ne").value),pw=g("np").value;
  if(!email||pw.length<6)return msg("موبائل نمبر اور کم از کم 6 حروف کا پاس ورڈ لکھیں۔");
  msg("بن رہا ہے…");const app=firebase.apps.find(a=>a.name==="new")||firebase.initializeApp(firebase.app().options,"new"),au=app.auth();
- try{await au.setPersistence("none");const c=await au.createUserWithEmailAndPassword(email,pw);await FS.doc("admins/"+c.user.uid).set({role:"admin",email});await au.signOut();g("nf").reset();msg("ایڈمن بن گیا۔");load()}
+ try{await au.setPersistence("none");const c=await au.createUserWithEmailAndPassword(email,pw);await FS.doc("admins/"+c.user.uid).set({role:"admin",email});await au.signOut();g("nf").reset();ph=null;const nm=email.endsWith("@committee.app")?await nameOf(email.split("@")[0]).catch(()=>""):"";msg(nm?nm+" ایڈمن بن گیا۔":"ایڈمن بن گیا۔");load()}
  catch(x){msg(x.code==="auth/email-already-in-use"?"اس نمبر یا ای میل کا اکاؤنٹ پہلے سے ہے۔":"نہیں بنا: "+(x.code||x.message))}};
 load().catch(()=>msg("فہرست نہیں کھلی۔ Firebase Rules چیک کریں۔"))});
 </script>
